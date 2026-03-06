@@ -8,8 +8,12 @@ import (
 )
 
 func main() {
-	db, err := repository.InitDb("postgres", "postgres", "localhost", "task_manager", 5433)
-
+	db, err := repository.InitDb(
+		"postgres",
+		"postgres",
+		"localhost",
+		"task_manager",
+		5433)
 	if err != nil {
 		log.Fatal(err)
 	}
