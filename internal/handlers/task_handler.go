@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/DekuMidBak/task-manager/internal/casbin"
 	"github.com/DekuMidBak/task-manager/internal/models"
 	"github.com/DekuMidBak/task-manager/internal/service"
 	"github.com/gin-gonic/gin"
@@ -20,6 +21,18 @@ func NewTaskHandler(service *service.TaskService) *TaskHandler {
 }
 
 func (h *TaskHandler) CreateTask(c *gin.Context) {
+	userRole := c.GetHeader("Role")
+
+	ok, err := casbin.Enforcer.Enforce(userRole, "tasks", "write")
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+		return 
+	}
+
 	var task models.Tasks
 
 	if err := c.ShouldBindJSON(&task); err != nil {
@@ -39,6 +52,14 @@ func (h *TaskHandler) CreateTask(c *gin.Context) {
 }
 
 func (h *TaskHandler) GetTasks(c *gin.Context) {
+	userRole := c.GetHeader("Role")
+
+	ok, _ := casbin.Enforcer.Enforce(userRole, "tasks", "read")
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+		return 
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -53,6 +74,14 @@ func (h *TaskHandler) GetTasks(c *gin.Context) {
 }
 
 func (h *TaskHandler) GetTaskById(c *gin.Context) {
+	userRole := c.GetHeader("Role")
+
+	ok, _ := casbin.Enforcer.Enforce(userRole, "tasks", "read")
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+		return 
+	}
+
 	idParam := c.Param("id")
 
 	id, err := strconv.Atoi(idParam)
@@ -75,6 +104,14 @@ func (h *TaskHandler) GetTaskById(c *gin.Context) {
 }
 
 func (h *TaskHandler) DeleteTask(c *gin.Context) {
+	userRole := c.GetHeader("Role")
+
+	ok, _ := casbin.Enforcer.Enforce(userRole, "tasks", "delete")
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+		return
+	}
+
 	idParam := c.Param("id")
 
 	id, err := strconv.Atoi(idParam)
@@ -95,6 +132,14 @@ func (h *TaskHandler) DeleteTask(c *gin.Context) {
 }
 
 func (h *TaskHandler) UpdateTask(c *gin.Context) {
+	userRole := c.GetHeader("Role")
+
+	ok, _ := casbin.Enforcer.Enforce(userRole, "tasks", "write")
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+		return
+	}
+
 	idParam := c.Param("id")
 
 	id, err := strconv.Atoi(idParam)

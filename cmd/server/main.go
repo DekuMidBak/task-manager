@@ -6,6 +6,7 @@ import (
 	"github.com/DekuMidBak/task-manager/internal/handlers"
 	"github.com/DekuMidBak/task-manager/internal/repository"
 	"github.com/DekuMidBak/task-manager/internal/service"
+	"github.com/DekuMidBak/task-manager/internal/casbin"
 	"github.com/gin-gonic/gin"
 )
 
@@ -21,6 +22,8 @@ func main() {
 	}
 
 	defer db.Close()
+
+	casbin.InitEnforcer()
 
 	taskRepo := repository.NewTaskRepository(db)
 	taskService := service.NewTaskService(taskRepo)

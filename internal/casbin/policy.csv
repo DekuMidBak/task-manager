@@ -1,0 +1,9 @@
+p, admin, tasks, read
+p, admin, tasks, write
+p, admin, tasks, delete
+p, admin, users, read
+p, admin, users, write
+p, admin, users, delete
+
+p, user, tasks, read
+p, user, tasks, write

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/DekuMidBak/task-manager/internal/casbin"
 	"github.com/DekuMidBak/task-manager/internal/models"
 	"github.com/DekuMidBak/task-manager/internal/service"
 	"github.com/gin-gonic/gin"
@@ -20,6 +21,14 @@ func NewUserHandler(service *service.UserService) *UserHandler {
 }
 
 func (h *UserHandler) CreateUser(c *gin.Context) {
+	userRole := c.GetHeader("Role")
+
+	ok, _ := casbin.Enforcer.Enforce(userRole, "users", "write")
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+		return
+	}
+
 	var user models.Users
 	if err := c.ShouldBindJSON(&user); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -38,6 +47,14 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 }
 
 func (h *UserHandler) GetUserByID(c *gin.Context) {
+	userRole := c.GetHeader("Role")
+
+	ok, _ := casbin.Enforcer.Enforce(userRole, "users", "read")
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+		return
+	}
+
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid id"})
@@ -57,6 +74,14 @@ func (h *UserHandler) GetUserByID(c *gin.Context) {
 }
 
 func (h *UserHandler) GetAllUsers(c *gin.Context) {
+	userRole := c.GetHeader("Role")
+
+	ok, _ := casbin.Enforcer.Enforce(userRole, "users", "read")
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+		return
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -70,6 +95,14 @@ func (h *UserHandler) GetAllUsers(c *gin.Context) {
 }
 
 func (h *UserHandler) UpdateUser(c *gin.Context) {
+	userRole := c.GetHeader("Role")
+
+	ok, _ := casbin.Enforcer.Enforce(userRole, "users", "write")
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+		return
+	}
+
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid id"})
@@ -97,6 +130,14 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 }
 
 func (h *UserHandler) DeleteUser(c *gin.Context) {
+	userRole := c.GetHeader("Role")
+
+	ok, _ := casbin.Enforcer.Enforce(userRole, "users", "delete")
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+		return
+	}
+
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid id"})
