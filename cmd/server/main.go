@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 
+	"github.com/DekuMidBak/task-manager/internal/handlers"
 	"github.com/DekuMidBak/task-manager/internal/repository"
 	"github.com/gin-gonic/gin"
 )
@@ -20,13 +21,16 @@ func main() {
 
 	defer db.Close()
 
+	taskRepo := repository.NewTaskRepository(db)
+	taskHandler := handlers.NewTaskHandler(taskRepo)
+
 	r := gin.Default()
 
-	r.GET("/ping", func(c *gin.Context) {
-		c.JSON(200, gin.H{
-			"message": "pong",
-	    })
-	})
+	r.POST("/tasks", taskHandler.CreateTask)
+	r.GET("/tasks", taskHandler.GetTasks)
+	r.GET("/tasks/:id", taskHandler.GetTaskById)
+	r.PUT("/tasks/:id", taskHandler.UpdateTask)
+	r.DELETE("/tasks/:id", taskHandler.DeleteTask)
 
 	r.Run(":8080")
 }
