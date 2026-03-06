@@ -7,6 +7,6 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -o task-manager .
+RUN go build -o taskmanager ./cmd/server
 
 CMD ["./taskmanager"]

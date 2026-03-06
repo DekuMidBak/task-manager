@@ -11,10 +11,10 @@ import (
 func main() {
 	db, err := repository.InitDb(
 		"postgres",
-		"postgres",
-		"localhost",
-		"task_manager",
-		5433)
+		"password",
+		"db",
+		"taskmanager",
+		5432)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -24,6 +24,9 @@ func main() {
 	taskRepo := repository.NewTaskRepository(db)
 	taskHandler := handlers.NewTaskHandler(taskRepo)
 
+	userRepo := repository.NewUserRepository(db)
+	userHandler := handlers.NewUserHandler(userRepo)
+
 	r := gin.Default()
 
 	r.POST("/tasks", taskHandler.CreateTask)
@@ -31,6 +34,12 @@ func main() {
 	r.GET("/tasks/:id", taskHandler.GetTaskById)
 	r.PUT("/tasks/:id", taskHandler.UpdateTask)
 	r.DELETE("/tasks/:id", taskHandler.DeleteTask)
+
+	r.POST("/users", userHandler.CreateUser)
+	r.GET("/users/:id", userHandler.GetUserByID)
+	r.GET("/users", userHandler.GetAllUsers)
+	r.PUT("/users/:id", userHandler.UpdateUser)
+	r.DELETE("/users/:id", userHandler.DeleteUser)
 
 	r.Run(":8080")
 }
