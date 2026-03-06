@@ -7,16 +7,16 @@ import (
 	"time"
 
 	"github.com/DekuMidBak/task-manager/internal/models"
-	"github.com/DekuMidBak/task-manager/internal/repository"
+	"github.com/DekuMidBak/task-manager/internal/service"
 	"github.com/gin-gonic/gin"
 )
 
 type UserHandler struct {
-	repo *repository.UserRepository
+	service *service.UserService
 }
 
-func NewUserHandler(repo *repository.UserRepository) *UserHandler {
-	return &UserHandler{repo: repo}
+func NewUserHandler(service *service.UserService) *UserHandler {
+	return &UserHandler{service: service}
 }
 
 func (h *UserHandler) CreateUser(c *gin.Context) {
@@ -29,7 +29,7 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	if err := h.repo.Create(ctx, &user); err != nil {
+	if err := h.service.CreateUser(ctx, &user); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -47,7 +47,7 @@ func (h *UserHandler) GetUserByID(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	user, err := h.repo.GetByID(ctx, id)
+	user, err := h.service.GetUserByID(ctx, id)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
 		return
@@ -60,7 +60,7 @@ func (h *UserHandler) GetAllUsers(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	users, err := h.repo.GetAll(ctx)
+	users, err := h.service.GetAllUsers(ctx)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -87,7 +87,7 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	updated, err := h.repo.Update(ctx, &user)
+	updated, err := h.service.UpdateUser(ctx, &user)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -106,7 +106,7 @@ func (h *UserHandler) DeleteUser(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	if err := h.repo.Delete(ctx, id); err != nil {
+	if err := h.service.DeleteUser(ctx, id); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}

@@ -5,6 +5,7 @@ import (
 
 	"github.com/DekuMidBak/task-manager/internal/handlers"
 	"github.com/DekuMidBak/task-manager/internal/repository"
+	"github.com/DekuMidBak/task-manager/internal/service"
 	"github.com/gin-gonic/gin"
 )
 
@@ -22,10 +23,12 @@ func main() {
 	defer db.Close()
 
 	taskRepo := repository.NewTaskRepository(db)
-	taskHandler := handlers.NewTaskHandler(taskRepo)
+	taskService := service.NewTaskService(taskRepo)
+	taskHandler := handlers.NewTaskHandler(taskService)
 
 	userRepo := repository.NewUserRepository(db)
-	userHandler := handlers.NewUserHandler(userRepo)
+	userService := service.NewUserService(userRepo)
+	userHandler := handlers.NewUserHandler(userService)
 
 	r := gin.Default()
 

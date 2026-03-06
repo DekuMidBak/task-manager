@@ -7,16 +7,16 @@ import (
 	"time"
 
 	"github.com/DekuMidBak/task-manager/internal/models"
-	"github.com/DekuMidBak/task-manager/internal/repository"
+	"github.com/DekuMidBak/task-manager/internal/service"
 	"github.com/gin-gonic/gin"
 )
 
 type TaskHandler struct {
-	repo *repository.TaskRepository
+	service *service.TaskService
 }
 
-func NewTaskHandler(repo *repository.TaskRepository) *TaskHandler {
-	return &TaskHandler{repo: repo}
+func NewTaskHandler(service *service.TaskService) *TaskHandler {
+	return &TaskHandler{service: service}
 }
 
 func (h *TaskHandler) CreateTask(c *gin.Context) {
@@ -30,7 +30,7 @@ func (h *TaskHandler) CreateTask(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	if err := h.repo.Create(ctx, &task); err != nil {
+	if err := h.service.CreateTask(ctx, &task); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return 
 	}
@@ -42,7 +42,7 @@ func (h *TaskHandler) GetTasks(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	tasks, err := h.repo.GetAll(ctx)
+	tasks, err := h.service.GetAllTasks(ctx)
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -64,7 +64,7 @@ func (h *TaskHandler) GetTaskById(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	task, err := h.repo.GetById(ctx, id)
+	task, err := h.service.GetTaskByID(ctx, id)
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -86,7 +86,7 @@ func (h *TaskHandler) DeleteTask(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	if err := h.repo.Delete(ctx, id); err != nil {
+	if err := h.service.DeleteTask(ctx, id); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -115,7 +115,7 @@ func (h *TaskHandler) UpdateTask(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	updatedTask, err := h.repo.Update(ctx, &task) 
+	updatedTask, err := h.service.UpdateTask(ctx, &task) 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return 
