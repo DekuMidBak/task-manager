@@ -7,6 +7,6 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -o task-manager main.go
+RUN go build -o task-manager .
 
 CMD ["./taskmanager"]
